@@ -1,4 +1,5 @@
 node_modules/
+logs/
 *.log
 .env*
 
@@ -6,3 +7,8 @@ node_modules/
 *.jsonl
 !verification/blind-test-1-wiki-yahoo/timeline.jsonl
 !verification/blind-test-2-multi-site/scenario*.jsonl
+
+# /log-to-skill で生成した業務 Skill の誤公開を防ぐため既定で除外し、同梱 Skill のみ許可
+.agents/skills/*
+!.agents/skills/record-chrome/
+!.agents/skills/log-to-skill/

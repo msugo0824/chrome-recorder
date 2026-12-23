@@ -8,6 +8,7 @@
 //   node recorder.mjs http://127.0.0.1:9222 timeline.jsonl --all
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
+import path from 'node:path';
 
 // === 引数検証（fail-closed: --allow=... または --all の明示を必須にする） ===
 const rawArgs = process.argv.slice(2);
@@ -28,6 +29,12 @@ for (const arg of rawArgs) {
     if (allowHosts.length === 0) {
       console.error('エラー: --allow= に有効なホスト名がありません');
       process.exit(1);
+    }
+    for (const h of allowHosts) {
+      if (/[/:]/.test(h) || /\s/.test(h)) {
+        console.error(`エラー: --allow= にはホスト名のみを指定してください（スキーム・ポート・パス不可）: ${h}`);
+        process.exit(1);
+      }
     }
   } else if (arg.startsWith('--')) {
     console.error(`エラー: 未知または不正なオプションです: ${arg}`);
@@ -51,6 +58,8 @@ if (allowAll && allowHosts) {
 
 const endpoint = posArgs[0] ?? 'remote-debugging://chrome';
 const outFile = posArgs[1] ?? 'timeline.jsonl';
+const outDir = path.dirname(outFile);
+if (outDir && outDir !== '.') fs.mkdirSync(outDir, { recursive: true });
 const effectiveAllowHosts = allowAll ? [] : allowHosts;
 
 const isAllowedUrl = (u) => {
@@ -327,15 +336,17 @@ function hook(allowList) {
       : String(sel ?? '') || (fieldEl ? String(fieldEl.value ?? '') : '');
 
     if (fieldEl && sensitive(fieldEl)) {
-      if (s) secretHashes.add(hash(s));
-      return send(evType, { target: desc(fieldEl), masked: true });
+      const sh = s ? hash(s) : undefined;
+      if (sh) secretHashes.add(sh);
+      return send(evType, { target: desc(fieldEl), masked: true, ...(sh ? { _sh: sh } : {}) });
     }
 
     const copyTarget = fieldEl ?? (sel?.anchorNode || pathTarget);
     const copyTargetEl = copyTarget?.nodeType === 1 ? copyTarget : copyTarget?.parentElement;
     if (sensitive(copyTargetEl) || (s && secretHashes.has(hash(s)))) {
-      if (s) secretHashes.add(hash(s));
-      return send(evType, { target: desc(copyTargetEl), masked: true });
+      const sh = s ? hash(s) : undefined;
+      if (sh) secretHashes.add(sh);
+      return send(evType, { target: desc(copyTargetEl), masked: true, ...(sh ? { _sh: sh } : {}) });
     }
     const normalized = normClip(s);
     send(evType, { target: desc(copyTargetEl), clip: { id: hash(s), preview: cut(normalized, 40), len: normalized.length } });
@@ -429,6 +440,13 @@ const write = (ev) => {
 };
 
 // ページ側からのイベントを厳格にサニタイズ（ログ偽造・フィールド上書き防止）
+const globalSecretHashes = new Set();
+const hashClipNode = (s) => {
+  const t = String(s ?? '').replace(/\r\n?/g, '\n').trim();
+  let h = 5381;
+  for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0;
+  return h.toString(16).padStart(8, '0');
+};
 const ALLOWED_PAGE_TYPES = new Set([
   'click', 'input_commit', 'submit', 'copy', 'cut', 'paste', 'key_enter', 'tab_activated', 'title_changed',
 ]);
@@ -460,6 +478,9 @@ const sanitizeClip = (c) => {
 };
 const sanitizePageEvent = (raw) => {
   if (!raw || typeof raw !== 'object' || !ALLOWED_PAGE_TYPES.has(raw.type)) return null;
+  if (raw.masked === true && typeof raw._sh === 'string' && /^[0-9a-f]{8}$/.test(raw._sh)) {
+    globalSecretHashes.add(raw._sh);
+  }
   const out = {
     type: raw.type,
     url: sanitizeStr(raw.url, 300) ?? '',
@@ -473,18 +494,22 @@ const sanitizePageEvent = (raw) => {
     if (raw.implicit === true) out.implicit = true;
     if (raw.untrusted === true) out.untrusted = true;
   } else if (raw.type === 'input_commit') {
-    out.masked = Boolean(raw.masked);
-    out.value = out.masked ? null : (sanitizeStr(raw.value, 200) ?? '');
+    const rawStr = sanitizeStr(raw.value, 200) ?? '';
+    const hitSecret = !raw.masked && rawStr.length > 0 && globalSecretHashes.has(hashClipNode(rawStr));
+    out.masked = Boolean(raw.masked) || hitSecret;
+    if (out.masked && out.target) delete out.target.text;
+    out.value = out.masked ? null : rawStr;
     if (!out.masked) out.len = typeof raw.len === 'number' && raw.len >= 0 ? Math.floor(raw.len) : 0;
     if (!out.masked && raw.truncated === true) out.truncated = true;
     if (typeof raw.checked === 'boolean') out.checked = raw.checked;
     if (!out.masked && typeof raw.selected_text === 'string') out.selected_text = raw.selected_text.slice(0, 120);
   } else if (raw.type === 'copy' || raw.type === 'cut' || raw.type === 'paste') {
-    if (raw.masked === true) {
+    const clip = sanitizeClip(raw.clip);
+    if (raw.masked === true || (clip && globalSecretHashes.has(clip.id))) {
       out.masked = true;
-    } else {
-      const clip = sanitizeClip(raw.clip);
-      if (clip) out.clip = clip;
+      if (out.target) delete out.target.text;
+    } else if (clip) {
+      out.clip = clip;
     }
   }
   return out;
