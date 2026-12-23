@@ -1,0 +1,15 @@
+{
+  "name": "chrome-recorder",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Record multi-tab Chrome operations to lightweight JSONL logs for browser agent skill generation.",
+  "type": "module",
+  "main": "recorder.mjs",
+  "scripts": {
+    "check": "node --check recorder.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

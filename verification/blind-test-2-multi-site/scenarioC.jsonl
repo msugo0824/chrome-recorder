@@ -1,0 +1,26 @@
+{"seq":1,"t":55,"type":"session_start","started_at":"2026-12-22T01:04:30.987Z","allow_hosts":["kakaku.com","yahoo.co.jp"],"tabs":[]}
+{"seq":2,"t":630,"type":"nav","tab":1,"url":"https://kakaku.com/","title":"価格.com - 「買ってよかった」をすべてのひとに。"}
+{"seq":3,"t":1231,"tab":1,"frame":0,"type":"title_changed","url":"https://kakaku.com/","title":"価格.com - 「買ってよかった」をすべてのひとに。"}
+{"seq":4,"t":2784,"tab":1,"frame":0,"type":"click","url":"https://kakaku.com/","title":"価格.com - 「買ってよかった」をすべてのひとに。","target":{"tag":"input","type":"text","name":"何をお探しですか？（メーカー、製品カテゴリ、製品名、型番...）","selector":"#query"}}
+{"seq":5,"t":2847,"tab":1,"frame":0,"type":"input_commit","url":"https://kakaku.com/","title":"価格.com - 「買ってよかった」をすべてのひとに。","target":{"tag":"input","type":"text","name":"何をお探しですか？（メーカー、製品カテゴリ、製品名、型番...）","selector":"#query"},"value":"ソニー ヘッドホン","masked":false,"len":9}
+{"seq":6,"t":2849,"tab":1,"frame":0,"type":"click","url":"https://kakaku.com/","title":"価格.com - 「買ってよかった」をすべてのひとに。","target":{"tag":"input","type":"submit","selector":"#main_search_button"}}
+{"seq":7,"t":2866,"tab":1,"frame":0,"type":"submit","url":"https://kakaku.com/","title":"価格.com - 「買ってよかった」をすべてのひとに。","target":{"tag":"form","selector":"#FrmKeyword"}}
+{"seq":8,"t":3646,"type":"nav","tab":1,"url":"https://search.kakaku.com/%E3%82%BD%E3%83%8B%E3%83%BC%20%E3%83%98%E3%83%83%E3%83%89%E3%83%9B%E3%83%B3/","title":"「ソニー ヘッドホン」の人気商品一覧 | 安い商品を通販サイトから探す - 価格.com"}
+{"seq":9,"t":4006,"tab":1,"frame":0,"type":"title_changed","url":"https://search.kakaku.com/%E3%82%BD%E3%83%8B%E3%83%BC%20%E3%83%98%E3%83%83%E3%83%89%E3%83%9B%E3%83%B3/","title":"「ソニー ヘッドホン」の人気商品一覧 | 安い商品を通販サイトから探す - 価格.com"}
+{"seq":10,"t":6089,"tab":1,"frame":0,"type":"copy","url":"https://search.kakaku.com/%E3%82%BD%E3%83%8B%E3%83%BC%20%E3%83%98%E3%83%83%E3%83%89%E3%83%9B%E3%83%B3/","title":"「ソニー ヘッドホン」の人気商品一覧 | 安い商品を通販サイトから探す - 価格.com","target":{"tag":"a","text":"WH-1000XM6","context":"検索結果を絞り込む"},"clip":{"id":"0f350f4d","preview":"WH-1000XM6","len":10}}
+{"seq":11,"t":6670,"type":"nav","tab":2,"url":"https://www.yahoo.co.jp/","title":"Yahoo! JAPAN"}
+{"seq":12,"t":7367,"tab":2,"frame":0,"type":"title_changed","url":"https://www.yahoo.co.jp/","title":"Yahoo! JAPAN"}
+{"seq":13,"t":8603,"tab":2,"frame":0,"type":"click","url":"https://www.yahoo.co.jp/","title":"Yahoo! JAPAN","target":{"tag":"input","type":"search","name":"検索したいキーワードを入力してください","selector":"[name=\"p\"]","context":"Yahoo! JAPAN"}}
+{"seq":14,"t":8623,"tab":2,"frame":0,"type":"paste","url":"https://www.yahoo.co.jp/","title":"Yahoo! JAPAN","target":{"tag":"input","type":"search","name":"検索したいキーワードを入力してください","selector":"[name=\"p\"]","context":"Yahoo! JAPAN"},"clip":{"id":"0f350f4d","preview":"WH-1000XM6","len":10}}
+{"seq":15,"t":8892,"tab":2,"frame":0,"type":"key_enter","url":"https://www.yahoo.co.jp/","title":"Yahoo! JAPAN","target":{"tag":"input","type":"search","name":"検索したいキーワードを入力してください","selector":"[name=\"p\"]","context":"Yahoo! JAPAN"}}
+{"seq":16,"t":10254,"type":"nav","tab":2,"url":"https://search.yahoo.co.jp/search","title":"「WH-1000XM6」の検索結果 - Yahoo!検索"}
+{"seq":17,"t":10723,"tab":2,"frame":0,"type":"title_changed","url":"https://search.yahoo.co.jp/search","title":"「WH-1000XM6」の検索結果 - Yahoo!検索"}
+{"seq":18,"t":11277,"tab":1,"frame":0,"type":"copy","url":"https://search.kakaku.com/%E3%82%BD%E3%83%8B%E3%83%BC%20%E3%83%98%E3%83%83%E3%83%89%E3%83%9B%E3%83%B3/","title":"「ソニー ヘッドホン」の人気商品一覧 | 安い商品を通販サイトから探す - 価格.com","target":{"tag":"a","text":"MDR-3R (S) [シルバー]","context":"検索結果を絞り込む"},"clip":{"id":"fecf5184","preview":"MDR-3R (S) [シルバー]","len":17}}
+{"seq":19,"t":12063,"tab":2,"frame":0,"type":"click","url":"https://search.yahoo.co.jp/search","title":"「WH-1000XM6」の検索結果 - Yahoo!検索","target":{"tag":"input","type":"search","selector":"[name=\"p\"]","context":"Yahoo! JAPAN"}}
+{"seq":20,"t":12094,"tab":2,"frame":0,"type":"paste","url":"https://search.yahoo.co.jp/search","title":"「WH-1000XM6」の検索結果 - Yahoo!検索","target":{"tag":"input","type":"search","selector":"[name=\"p\"]","context":"Yahoo! JAPAN"},"clip":{"id":"fecf5184","preview":"MDR-3R (S) [シルバー]","len":17}}
+{"seq":21,"t":12370,"tab":2,"frame":0,"type":"key_enter","url":"https://search.yahoo.co.jp/search","title":"「WH-1000XM6」の検索結果 - Yahoo!検索","target":{"tag":"input","type":"search","selector":"[name=\"p\"]","context":"Yahoo! JAPAN"}}
+{"seq":22,"t":12371,"tab":2,"frame":0,"type":"input_commit","url":"https://search.yahoo.co.jp/search","title":"「WH-1000XM6」の検索結果 - Yahoo!検索","target":{"tag":"input","type":"search","selector":"[name=\"p\"]","context":"Yahoo! JAPAN"},"value":"MDR-3R (S) [シルバー]","masked":false,"len":17}
+{"seq":23,"t":12372,"tab":2,"frame":0,"type":"click","url":"https://search.yahoo.co.jp/search","title":"「WH-1000XM6」の検索結果 - Yahoo!検索","target":{"tag":"button","name":"検索ボタン","text":"検索","context":"Yahoo! JAPAN"}}
+{"seq":24,"t":12376,"tab":2,"frame":0,"type":"submit","url":"https://search.yahoo.co.jp/search","title":"「WH-1000XM6」の検索結果 - Yahoo!検索","target":{"tag":"form","role":"search","text":"入力キーワードを削除する 検索","context":"Yahoo! JAPAN"}}
+{"seq":25,"t":13298,"type":"nav","tab":2,"url":"https://search.yahoo.co.jp/search","title":"「MDR-3R (S) [シルバー]」の検索結果 - Yahoo!検索","query_changed":true}
+{"seq":26,"t":13705,"tab":2,"frame":0,"type":"title_changed","url":"https://search.yahoo.co.jp/search","title":"「MDR-3R (S) [シルバー]」の検索結果 - Yahoo!検索"}

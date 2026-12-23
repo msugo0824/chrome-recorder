@@ -1,0 +1,19 @@
+{"seq":15,"t":253638,"type":"tab_created","tab":14,"url":"chrome://new-tab-page/"}
+{"seq":16,"t":255329,"type":"tab_created","tab":15,"url":"chrome://new-tab-page/"}
+{"seq":17,"t":255539,"type":"tab_created","tab":16,"url":"chrome://new-tab-page/"}
+{"seq":18,"t":259678,"type":"nav","tab":15,"url":"https://ja.wikipedia.org/wiki/%E5%AF%8C%E5%A3%AB%E5%B1%B1","title":"富士山 - Wikipedia"}
+{"seq":19,"t":260111,"type":"nav","tab":16,"url":"https://www.yahoo.co.jp/","title":"Yahoo! JAPAN"}
+{"seq":20,"t":267270,"tab":15,"frame":0,"type":"click","url":"https://ja.wikipedia.org/wiki/%E5%AF%8C%E5%A3%AB%E5%B1%B1","title":"富士山 - Wikipedia","target":{"tag":"svg","context":"目次"}}
+{"seq":21,"t":273303,"tab":15,"frame":0,"type":"click","url":"https://ja.wikipedia.org/wiki/%E5%AF%8C%E5%A3%AB%E5%B1%B1","title":"富士山 - Wikipedia","target":{"tag":"circle","context":"目次"}}
+{"seq":22,"t":278598,"tab":15,"frame":0,"type":"click","url":"https://ja.wikipedia.org/wiki/%E5%AF%8C%E5%A3%AB%E5%B1%B1","title":"富士山 - Wikipedia","target":{"tag":"p","text":"富士山（ふじさん）は、日本の活火山である[注釈 2]。標高は3775.56 m[注釈 3]、山体の最高地点は3776.12 mで[注釈 4]、日本最高峰（剣ヶ峰","selector":"#mwJQ","context":"目次"}}
+{"seq":23,"t":279066,"tab":15,"frame":0,"type":"copy","url":"https://ja.wikipedia.org/wiki/%E5%AF%8C%E5%A3%AB%E5%B1%B1","title":"富士山 - Wikipedia","target":{"tag":"b","text":"富士山","selector":"#mwJg","context":"目次"},"clip":{"id":"0d19046d","preview":"富士山","len":3}}
+{"seq":24,"t":288654,"tab":16,"frame":0,"type":"click","url":"https://www.yahoo.co.jp/","title":"Yahoo! JAPAN","target":{"tag":"input","type":"search","name":"検索したいキーワードを入力してください","selector":"[name=\"p\"]","context":"Yahoo! JAPAN"}}
+{"seq":25,"t":288709,"tab":16,"frame":0,"type":"paste","url":"https://www.yahoo.co.jp/","title":"Yahoo! JAPAN","target":{"tag":"input","type":"search","name":"検索したいキーワードを入力してください","selector":"[name=\"p\"]","context":"Yahoo! JAPAN"},"clip":{"id":"0d19046d","preview":"富士山","len":3}}
+{"seq":26,"t":290135,"type":"nav","tab":16,"url":"https://search.yahoo.co.jp/search","title":"「富士山」の検索結果 - Yahoo!検索"}
+{"seq":27,"t":290885,"type":"nav","tab":16,"url":"https://search.yahoo.co.jp/search","title":"「富士山」の検索結果 - Yahoo!検索"}
+{"seq":28,"t":297231,"tab":16,"frame":0,"type":"click","url":"https://search.yahoo.co.jp/search","title":"「富士山」の検索結果 - Yahoo!検索","target":{"tag":"a","text":"画像","context":"Yahoo! JAPAN"}}
+{"seq":29,"t":297854,"type":"nav","tab":16,"url":"https://search.yahoo.co.jp/image/search","title":"「富士山」の検索結果 - Yahoo!検索（画像）"}
+{"seq":30,"t":298152,"type":"nav","tab":16,"url":"https://search.yahoo.co.jp/image/search","title":"「富士山」の検索結果 - Yahoo!検索（画像）"}
+{"seq":31,"t":302935,"tab":16,"frame":0,"type":"click","url":"https://search.yahoo.co.jp/image/search","title":"「富士山」の検索結果 - Yahoo!検索（画像）","target":{"tag":"span","text":"富士山頂","context":"Yahoo! JAPAN"}}
+{"seq":32,"t":303635,"type":"nav","tab":16,"url":"https://search.yahoo.co.jp/image/search","title":"「富士山」の検索結果 - Yahoo!検索（画像）"}
+{"seq":33,"t":303636,"type":"nav","tab":16,"url":"https://search.yahoo.co.jp/image/search","title":"「富士山」の検索結果 - Yahoo!検索（画像）"}

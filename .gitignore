@@ -1,0 +1,8 @@
+node_modules/
+*.log
+.env*
+
+# 操作ログは既定で除外し、個人情報除去・確認済みの検証サンプルのみ許可
+*.jsonl
+!verification/blind-test-1-wiki-yahoo/timeline.jsonl
+!verification/blind-test-2-multi-site/scenario*.jsonl
