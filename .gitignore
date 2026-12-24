@@ -2,13 +2,27 @@ node_modules/
 logs/
 *.log
 .env*
+!.env.example
 
 # 操作ログは既定で除外し、個人情報除去・確認済みの検証サンプルのみ許可
 *.jsonl
 !verification/blind-test-1-wiki-yahoo/timeline.jsonl
-!verification/blind-test-2-multi-site/scenario*.jsonl
+!verification/blind-test-2-multi-site/scenarioA.jsonl
+!verification/blind-test-2-multi-site/scenarioB.jsonl
+!verification/blind-test-2-multi-site/scenarioC.jsonl
 
-# /log-to-skill で生成した業務 Skill の誤公開を防ぐため既定で除外し、同梱 Skill のみ許可
+# 業務 Skill・Rules・Workflows・ローカル設定の誤公開を防ぐため既定で除外し、同梱 Skill のみ許可
+.agents/*
+!.agents/skills/
 .agents/skills/*
 !.agents/skills/record-chrome/
 !.agents/skills/log-to-skill/
+.agent/
+_agents/
+_agent/
+.gemini/
+GEMINI.md
+state/
+*-ledger.md
+__write_probe*
+*.html
