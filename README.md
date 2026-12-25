@@ -13,16 +13,16 @@ Chrome の複数タブ操作を軽量な JSONL ログに記録し、Antigravity 
 - `AGENTS.md` — Antigravity 常時読み込みルール（全体フロー・安全原則）
 - `.agents/skills/record-chrome/SKILL.md` — 記録フェーズ用 Skill（`/record-chrome`）
 - `.agents/skills/log-to-skill/SKILL.md` — ログから業務を推測し、段階的ヒアリングで Agents（業務 Skill / Rules）設計をアシスト・生成する Skill（`/log-to-skill`。`references/` にヒアリング手順・Skill テンプレート・共通安全／台帳プロトコルを同梱）
-- `recorder.mjs` — 操作記録スクリプト正本（v3）
+- `recorder.mjs` — 操作記録スクリプト正本（v4: 生 CDP・隔離ワールド・外部依存ゼロ・SPA 軽量化版）
 - `inspect-log.mjs` — ログの健全性確認（`--summary`）および LLM 送信前の全項目 PII 確認（`--pii`）用ローカルスクリプト
 - `docs/revised_spec.md` — 前提・確定事項・検証結果・ログ仕様書
 - `docs/chrome_remote_debugging_guide.md` — Windows / Chrome でのリモートデバッグ疎通確認手順書
-- `docs/claude_code_review.md` — 旧版（v2.1）に対する技術レビュー記録（指摘事項は v3 へ反映済み）
+- `docs/claude_code_review.md` — 旧版（v2.1）に対する技術レビュー記録（指摘事項は v3 以降へ反映済み）
 - `verification/` — 公開サイトでのブラインドテスト検証ログ・正解メモ・推測結果のアーカイブ（旧版 v2 系で取得）
 
 ## Antigravity でのクイックスタート
 
-対象環境は **Chrome DevTools MCP 経路（Antigravity CLI / IDE ローカルワークスペース / App 法人アカウント）** です（App 個人アカウントの内蔵ブラウザや SSH / Dev Container は前提が異なるため対象外）。リポジトリをクローンして `npm ci`（Node.js 20 以降）を実行したあと、Antigravity（`agy`）でこのフォルダを開くと `AGENTS.md` と `.agents/skills/` が自動で読み込まれます。
+対象環境は **Chrome DevTools MCP 経路（Antigravity CLI / IDE ローカルワークスペース / App 法人アカウント）** です（App 個人アカウントの内蔵ブラウザや SSH / Dev Container は前提が異なるため対象外）。**Node.js 22 以降**があれば外部パッケージの導入（`npm ci` 等）は不要で、リポジトリをクローンして Antigravity（`agy`）でこのフォルダを開くと `AGENTS.md` と `.agents/skills/` が自動で読み込まれます。
 
 1. **記録する**: `/record-chrome`（または「Chrome の操作を記録して」）を実行し、提示されたコマンドを Antigravity の外の OS ターミナルで動かして業務操作を記録する（条件違いで 3 回以上推奨）。終了後は利用者が同じ外部 OS ターミナルで `node ./inspect-log.mjs --summary <file>` を実行して記録漏れを確認する（ホスト名に機微情報がない場合のみ同意のもとエージェント実行可）。
 2. **ヒアリングして設計・Skill 化する**: 利用者が Antigravity の外の OS ターミナル（統合ターミナル不可）で `node ./inspect-log.mjs --pii <file>` を実行して送信可否と `sha256`・`total_events` を確認したうえで `/log-to-skill` を実行する。エージェントがログから推測したたたき台をもとに段階的にヒアリングし、業務 Skill（`<workflow-name>/SKILL.md` と `references/ledger-protocol.md`。推奨配置先: `~/.gemini/config/skills/<workflow-name>/` または社内専用非公開リポジトリ）を生成する。
@@ -32,14 +32,14 @@ Chrome の複数タブ操作を軽量な JSONL ログに記録し、Antigravity 
 
 会社 PC での導入条件（情シス書面承認・管理コンソール／ポリシー確認）や `/browser` との同時接続禁止については [.agents/skills/record-chrome/SKILL.md](.agents/skills/record-chrome/SKILL.md) を参照してください。
 
-1. リポジトリをクローンしたフォルダで依存パッケージを導入する（Node.js 20 以降）:
+1. **Node.js 22 以降**が入っていることを確認する（v4 は標準の `WebSocket` / `fetch` で生 CDP 接続するため、`npm ci` などの依存パッケージ導入は不要です）:
 
 ```bash
-npm ci
+node -v
 ```
 
 2. Chrome（144 以降）で `chrome://inspect/#remote-debugging` を開き、**「Allow remote debugging for this browser instance」** をオンにする。
-3. 記録を開始する（`--allow=...` または `--all` の指定が必須。`logs/` フォルダは自動作成されます）:
+3. 記録を開始する（`--allow=...` または `--all` の指定が必須。`--allow=` 指定時は未許可タブへ一切 CDP アタッチしないため、複雑な SPA を閲覧中でも負荷を抑えられます。既存の非空ファイルは追記混入防止のため起動時にエラー終了し、`logs/` フォルダは自動作成されます。新規ログファイルは macOS / Linux では `0o600` で作成され、Windows では親フォルダの ACL を継承します）:
 
 ```bash
 # 業務ドメインのみ記録（推奨・具体的なホスト名のみ、サブドメインも一致、カンマ後の空白不可）
@@ -48,6 +48,8 @@ node ./recorder.mjs remote-debugging://chrome logs/timeline-20261223-100000.json
 # 全タブを記録（私用タブを閉じた状態で使用・セッションごとに別ファイル名）
 node ./recorder.mjs remote-debugging://chrome logs/timeline-20261223-101000.jsonl --all
 ```
+
+   ※ 既定以外の Chrome プロファイルを使う場合は `--user-data-dir=<パス>` を追加できます。なお、サイト独自の「コピー」ボタン（`navigator.clipboard.writeText()`）やページ側で `stopPropagation()` された加工コピー／別タブドラッグ等、イベント監視方式でコピー元の機密性を追跡できない経路があるため、LLM 送信前の `inspect-log.mjs --pii` 目視確認は必須です。
 
 4. Chrome に出る「Allow remote debugging?」で **Allow** をクリックして操作を行い、終了時に `Ctrl+C` を押す。
 5. Antigravity の外で起動した OS のターミナル（統合ターミナル不可）で記録の健全性と送信可否を確認する:

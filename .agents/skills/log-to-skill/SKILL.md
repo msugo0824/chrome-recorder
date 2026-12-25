@@ -8,7 +8,7 @@ description: >-
 
 # 操作ログからヒアリングして Agents（業務 Skill / Rules）を設計・生成する
 
-`recorder.mjs`（v3）出力の `*.jsonl` からたたき台を推測し、段階的ヒアリングで Antigravity `/browser` の業務 Skill（必要に応じ Rules・分担）を設計・生成する。
+`recorder.mjs`（v4）出力の `*.jsonl` からたたき台を推測し、段階的ヒアリングで Antigravity `/browser` の業務 Skill（必要に応じ Rules・分担）を設計・生成する。
 
 ## 1. ログの事前確認・読み込みと安全原則
 

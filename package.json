@@ -1,15 +1,15 @@
 {
-    "name":  "chrome-recorder",
-    "version":  "0.3.0",
-    "private":  true,
-    "description":  "Record multi-tab Chrome operations to lightweight JSONL logs for browser agent skill generation.",
-    "type":  "module",
-    "main":  "recorder.mjs",
-    "scripts":  {
-                    "check":  "node --check recorder.mjs \u0026\u0026 node --check inspect-log.mjs"
-                },
-    "license":  "MIT",
-    "dependencies":  {
-                         "playwright-core":  "1.66.1"
-                     }
+  "name": "chrome-recorder",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Record multi-tab Chrome operations to lightweight JSONL logs via raw CDP (zero runtime dependencies) for browser agent skill generation.",
+  "type": "module",
+  "main": "recorder.mjs",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "check": "node --check recorder.mjs && node --check inspect-log.mjs"
+  },
+  "license": "MIT"
 }

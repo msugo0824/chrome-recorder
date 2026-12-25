@@ -1,27 +1,21 @@
 # Windows / Chrome での `remote-debugging://chrome` および `/browser` 疎通確認手順
 
 検証済みの動作環境:
-- Node.js 20 以降（検証: v24.12.0）
+- Node.js 22 以降（検証: v24.12.0。v4 は標準 `WebSocket` / `fetch` による生 CDP 接続のため外部依存ゼロ）
 - Google Chrome 144 以降（検証: 158 系）
 
 > [!IMPORTANT]
-> 古いバージョンの `playwright-core`（1.62 系等）は `remote-debugging://chrome` スキームに未対応です。必ず下記のとおり作業フォルダに最新の `playwright-core`（1.66.1 以降）をインストールして実行してください。
+> `recorder.mjs` v4 は外部パッケージ（`playwright-core` 等）を使わず、Node.js 22 以降の標準 API のみで `remote-debugging://chrome` へ直接接続します。`npm ci` や `npm install` は不要です。
 
 ---
 
-## Step 1: 記録用フォルダと `playwright-core` の準備
+## Step 1: 記録用フォルダと Node.js の確認
 
-PowerShell でクローンしたフォルダで依存パッケージをインストールします。
+PowerShell でクローンしたフォルダへ移動し、Node.js が `v22.0.0` 以上であることを確認します。
 
 ```powershell
 cd <クローンしたフォルダ>
-npm ci
-```
-
-導入されたバージョンを確認します（`1.66.1` 以上であること）:
-
-```powershell
-node -p "require('./node_modules/playwright-core/package.json').version"
+node -v
 ```
 
 ---
@@ -44,7 +38,7 @@ Get-Content "$env:LOCALAPPDATA\Google\Chrome\User Data\DevToolsActivePort"
 ## Step 3: `recorder.mjs` の疎通テスト（普段の Chrome）
 
 1. Chrome 上でテスト用のタブを 2 つ開きます（例: タブA と タブB）。
-2. PowerShell で記録を開始します（v3 以降は `--allow=...` または `--all` の明示が必須です）:
+2. PowerShell で記録を開始します（v4 は `--allow=...` または `--all` の明示が必須で、既存の非空ファイルは追記混入防止のため起動時にエラー終了します。既定以外のプロファイルを使う場合は `--user-data-dir=<パス>` を追加できます）:
 
 ```powershell
 # 対象ドメインを絞る場合（推奨）
@@ -93,7 +87,8 @@ Get-Content .\timeline.jsonl
 
 | 症状 | 原因と対処 |
 |---|---|
-| `Could not connect to chrome: DevToolsActivePort file not found` | Chrome が起動していないか、`chrome://inspect/#remote-debugging` のチェックが外れています。Step 2 を再確認してください。 |
-| `Unexpected status ...` や `http://remote-debugging://chrome` エラー | `playwright-core` のバージョンが古いです。Step 1 で `1.66.1` 以上が入っているか確認してください。 |
+| `Node.js 22 以降が必要です` | Node.js のバージョンが古いです。Node.js 22 以降（推奨: 22 LTS または 24 LTS）を導入してください。 |
+| `DevToolsActivePort が見つかりません` | Chrome が起動していないか、`chrome://inspect/#remote-debugging` のチェックが外れています。Step 2 を再確認してください（別プロファイル利用時は `--user-data-dir=<パス>` を指定）。 |
+| `出力ファイルは既に存在し空ではありません` | 同一ファイルへの追記混入防止（fail-closed）です。セッションごとに新しいファイル名（例: `logs/timeline-YYYYMMDD-HHMMSS.jsonl`）を指定してください。 |
 | 許可ダイアログをクリックする前にタイムアウトする | Chrome 144+ の接続許可は待ち時間が短い（`/browser` は 60 秒）ため、コマンド実行直後に Chrome ウィンドウを手前に出して「Allow」を押してください。 |
 | 業務 PC で `chrome://inspect/#remote-debugging` がグレーアウト／無効 | 会社の Chrome ポリシー（`DeveloperToolsAvailability` 等）で禁止されています。`chrome://policy` を開いて設定状況を確認してください。 |

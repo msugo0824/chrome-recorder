@@ -7,12 +7,12 @@ description: >-
 
 # Chrome 操作の記録（`recorder.mjs`）
 
-人のブラウザ操作を `recorder.mjs`（v3）で JSONL ファイルに記録するための手順です。
+人のブラウザ操作を `recorder.mjs`（v4: 生 CDP・隔離ワールド・外部依存ゼロ）で JSONL ファイルに記録するための手順です。
 接続トラブル時は [docs/chrome_remote_debugging_guide.md](../../../docs/chrome_remote_debugging_guide.md) を参照してください。
 
 ## 1. 事前確認
 
-1. Node.js 20 以降と依存パッケージ導入済みか確認する（未導入ならリポジトリ直下で `npm ci`）。
+1. Node.js 22 以降が入っているか確認する（v4 は標準の `WebSocket` / `fetch` のみを使うため `npm ci` や外部パッケージ導入は不要）。
 2. 利用者に以下を案内し、準備完了を確認する:
    - Chrome（144 以降）で `chrome://inspect/#remote-debugging` を開き、**「Allow remote debugging for this browser instance」** をオンにする。
    - 会社支給 PC の場合は、事前に**情シス・セキュリティ部門の書面承認**、管理コンソール設定（Gemini Enterprise では Browser access が既定オフの場合あり）、および `chrome://policy`（`DeveloperToolsAvailability` が `2` でないこと、`RemoteDebuggingAllowed` が禁止されていないこと）を確認する。
@@ -21,11 +21,11 @@ description: >-
 ## 2. 記録対象と出力先の決定
 
 1. 利用者に **記録対象の業務ドメイン（ホスト名のみ）** を確認する（例: `system-a.example.com,system-b.example.com`）。
-   - `recorder.mjs` v3 は fail-closed のため、`--allow=...` または `--all` の指定が必須。
+   - `recorder.mjs` v4 は fail-closed のため、`--allow=...` または `--all` の指定が必須。`--allow=` 指定時は未許可タブへ一切 CDP アタッチしないため、複雑な SPA を閲覧中でも負荷を抑えられる。
    - `--allow=` には**ホスト名のみ**をカンマ区切りで指定する（`https://`・ポート番号・パス・**カンマ後の空白は不可**）。
    - **サブドメイン一致と iframe の注意**: `--allow=example.com` は `mail.example.com` 等のサブドメインにも一致するため、業務に関係する具体的なホスト名（例: `system-a.example.com`）を指定する。また判定は最上位ページのホストで行うため、許可ページに埋め込まれた他ドメインの iframe も記録対象になる。
    - `--all` を使う場合は、私用メール・チャット・管理画面などの無関係タブを事前に閉じるよう案内する。
-2. 出力ファイル名はセッションごとに一意にする（同一ファイルへの追記による `seq` 重複を防ぐ）。
+2. 出力ファイル名はセッションごとに一意にする（v4 は既存の非空ファイルを指定すると追記混入防止のため起動時にエラー終了する）。
    - 例: `logs/timeline-YYYYMMDD-HHMMSS.jsonl`（秒単位で分離。親ディレクトリ `logs/` は自動作成され、`.gitignore` で除外済み）。
 3. プライバシー注意を必ず伝える:
    - メールアドレス自動置換の対象は**タブタイトルとダイアログ文言のみ**（入力値・コピー内容・要素テキストは置換されない）。

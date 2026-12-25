@@ -1,6 +1,6 @@
 # Chrome 複数タブ業務の記録と Antigravity による自動化：前提・確定事項・検証結果（改訂版）
 
-作成日は 2026-12-21 である（同日、Windows / Chrome 158 実機検証および公式仕様突き合わせを反映して改訂）。この文書は、Antigravity のエージェントに渡す前提資料である。作業指示は含まない。作業は、利用者がこの文書とは別に指示する。
+作成日は 2026-12-21 である（Windows / Chrome 158 実機検証および公式仕様突き合わせを反映して改訂し、2026-12-25 に `recorder.mjs` v4 の生 CDP・隔離ワールド・外部依存ゼロ移行を反映）。この文書は、Antigravity のエージェントに渡す前提資料である。作業指示は含まない。作業は、利用者がこの文書とは別に指示する。
 
 ## 0. 記述の区分
 
@@ -103,8 +103,11 @@
     - **シナリオ C（価格.com × Yahoo! JAPAN）**: **95 / 100 点**
     - **Wikipedia なし 3 系統平均: 92.3 / 100 点**。
 - **レビュー指摘に基づく追検証（v3 検証）**:
-  - `confirm()` ダイアログが `dialog` リスナー未登録だと `noDefaults: true` でも自動 dismiss されることを実測で確認し、`context.on('dialog', ...)` 登録により自動キャンセルが止まり手動 OK が通ることを確認。
-  - 同一 Shadow Root 内 2 欄移動での欠落、`pin`・日本語ラベル・`password`→`text` トグル・通常欄への機密値転記でのマスク、誤検知（`hotpepper_id`/`passenger_name`）、`form` 内 `name="id"` 衝突、`window.__rec` 偽造、fail-closed CLI、SPA Enter 手入力保持、ハッシュルート＋`query_keys`、`cut` をすべて実測確認した。
+  - `confirm()` ダイアログ、同一 Shadow Root 内 2 欄移動、`pin`・日本語ラベル・`password`→`text` トグル・通常欄への機密値転記マスク、誤検知回避（`hotpepper_id`/`passenger_name`）、`form` 内 `name="id"` 衝突、fail-closed CLI、SPA Enter 手入力保持、ハッシュルート＋`query_keys`、`cut` をすべて実測確認した。
+- **v4 移行・SPA 軽量化検証（生 CDP・隔離ワールド・外部依存ゼロ）**:
+  - 複雑な SPA サイト閲覧中の負荷（Playwright の全タブ自動アタッチ・`Network.enable` 等のオーバーヘッドおよびページ内 DOM 走査）を解消するため、`recorder.mjs` を `playwright-core` 非依存の生 Chrome DevTools Protocol（Node.js 22 以降の標準 `WebSocket` / `fetch` のみ）へ移行した。
+  - `--allow=` 指定時は未許可タブへ一切 CDP アタッチせず（許可外への遷移時は即座にデタッチ）、許可タブのみへセッション ID 単位の隔離ワールド（`Page.addScriptToEvaluateOnNewDocument(worldName)` + `Runtime.addBinding(executionContextName)`）を注入する。`Network.enable` は使わず、OOPIF は `Target.setAutoAttach(filter: [{ type: 'iframe' }])` で iframe のみ対象化する。
+  - 実機 Chrome 158 での E2E 検証（allow モード 196 イベント＋all モード 3 イベント）により、3,000 ノードの巨大コンテナ click＋6,000 文字 `contenteditable` Enter が 1〜4ms 程度で完了すること、実 BFCache 復元（`pageshow.persisted === true`）後の再アタッチでイベント二重化が起きないこと、事前入力パスワード・非同期カスタム `paste`/`drop`・`dragstart`・`<input type="number">` 部分コピー・Shadow DOM / `<slot>`・NBSP 正規化を含む全ケースで機密リーク 0 かつ `inspect-log.mjs --summary` / `--pii` とも `health.ok: true` であることを確認した。
 
 ### 6.2 結果（修正版 `recorder.mjs`）
 
@@ -192,7 +195,7 @@
 - `autocomplete` 属性に `one-time-code`、`cc-`、`password` のいずれかを含む（大文字小文字無視）。
 - `name` または `id` が語境界付きで `pass(word|phrase|code)?`、`pwd`、`token`、`secret`、`otp`、`pin`、`mfa`、`totp`、`cvv`、`cvc`、`ccv`、`card_number`、`credit_card`、`security_code`、`verification_code`、`auth_code` に一致する（`hotpepper` や `passenger` の誤検知を回避）。
 - ラベル（`labelOf`）に「パスワード」「暗証番号」「認証コード」「確認コード」「ワンタイム」「セキュリティコード」「カード番号」「秘密の質問」「秘密鍵」「パスコード」を含む。
-- 機密欄からコピー・切り取りされた文字列のハッシュをセッション内メモリに保持し、同じ文字列を通常欄へ貼り付け／入力した場合も `masked: true` にする。
+- 機密欄からコピー・切り取り・ドラッグされた文字列や、通常欄へ接頭辞・追記と合わせて貼り付け／ドロップされた機密文字列のハッシュをセッション内メモリに保持し、同じ文字列の貼り付け／入力／再コピー（NBSP 正規化含む）も `masked: true` にする（`overflow` 上限超過のみの安全側マスクは他タブへ伝播しない）。
 
 機密欄では、`input_commit` の `value` を `null` にし、`masked: true` のみを残す（パスワード文字数推測を防ぐため `len` も出力しない）。`copy`、`cut`、`paste` は `clip` を出力しない。また、タブタイトルやダイアログ文言内のメールアドレスは `[REDACTED_EMAIL]` に置換する。
 
@@ -221,7 +224,8 @@
 - `closed` な Shadow DOM（`mode: 'closed'`）の内部要素は仕様上 `composedPath()` でも取得できない。
 - キー操作は入力欄での `Enter`（`key_enter`）のみ記録し、それ以外のキー（Tab、ショートカット `/` や `Ctrl+A` 等）、スクロール、マウス移動、右クリックは記録しない。
 - 利用者が記録中にメモを挟む機能はない。
-- 出力ファイルには追記する。セッションごとに別ファイル名を渡す運用を推奨する（同一ファイルへ追記すると `seq` が 1 から重複する）。
+- 既存の非空出力ファイルを指定した場合は追記混入防止のため起動時にエラー終了（fail-closed）する。セッションごとに新しいファイル名を渡す運用とする（新規作成ファイルは macOS / Linux では `0o600`、Windows では親フォルダの ACL を継承）。
+- サイト独自の「コピー」ボタン（`navigator.clipboard.writeText()`）や、ページ側ハンドラで `stopPropagation()` された加工コピー／別タブドラッグ等、イベント監視方式でコピー元の機密性を追跡できない経路がある。また、BFCache 復元・再アタッチ後の貼付履歴は引き継がれず、prerender 昇格時は Chrome のターゲット入替によりタブ番号が変わる場合がある。`Ctrl/Cmd+Z/Y` 押下時は安全側（過剰マスク方向）で退避済み貼付ハッシュを復元する。LLM 送信前は必ず `inspect-log.mjs --pii` で目視確認する。
 - Windows では対話ターミナルの `Ctrl+C`（`SIGINT`）または Chrome 切断時（`browser_disconnected`）に `session_end` が書かれる。強制終了では `session_end` が欠落する前提でログを扱う。
 - Chrome の外の操作（Excel、ファイル選択ダイアログ、デスクトップアプリ）は記録されない。貼り付けた文字列の `clip.id` がどの `copy`/`cut` とも一致しない場合、記録範囲外またはサイト独自のコピーボタンでコピーされている。
 
@@ -274,26 +278,27 @@
 
 `[推測]` 後者は、ログから Playwright スクリプトを生成し、スクリプトで扱えない箇所だけをブラウザエージェントに任せる構成が合う。
 
-## 10. `recorder.mjs`（修正版）
+## 10. `recorder.mjs`（v4: 生 CDP・外部依存ゼロ版）
 
 ### 10.1 使い方
 
-1. Node.js（20 以降）を導入する。
-2. リポジトリ直下で `npm ci` を実行する（`playwright-core` `1.66.1` を導入）。
-3. Chrome（144 以降）で `chrome://inspect/#remote-debugging` を開き、リモートデバッグを有効にする。
+1. Node.js（22 以降）を導入する（標準 `WebSocket` / `fetch` を使用するため `npm ci` 等の依存導入は不要）。
+2. Chrome（144 以降）で `chrome://inspect/#remote-debugging` を開き、リモートデバッグを有効にする。
 
 ```bash
-# 業務ドメインだけを記録する場合（推奨・fail-closed）
-node recorder.mjs remote-debugging://chrome timeline-20261222-1.jsonl --allow=system-a.example.com,system-b.example.com
+# 業務ドメインだけを記録する場合（推奨・fail-closed・未許可タブ非アタッチ）
+node recorder.mjs remote-debugging://chrome logs/timeline-20261225-100000.jsonl --allow=system-a.example.com,system-b.example.com
 
 # 全タブを記録する場合（明示的な --all が必須）
-node recorder.mjs remote-debugging://chrome timeline-20261222-1.jsonl --all
+node recorder.mjs remote-debugging://chrome logs/timeline-20261225-101000.jsonl --all
 # 業務を行う。Ctrl+C で記録を終了する（接続を切るだけで Chrome は終了しない）
 ```
 
+既定以外の Chrome プロファイルを使う場合は `--user-data-dir=<ディレクトリ>` を指定できる。
+
 ### 10.2 ソースコード
 
-実機検証済みの修正版（v3）ソースコードは [recorder.mjs](../recorder.mjs)に保存している。
+実機検証済みの v4（生 CDP・隔離ワールド・外部依存ゼロ）ソースコードは [recorder.mjs](../recorder.mjs) に保存している。
 
 ## 11. 出典
 
